@@ -1,22 +1,52 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:tarefando/widgets/task_edit.dart';
+import 'package:tarefando/widgets/task_item.dart';
+import '../models/task.dart';
 
-class TaskList extends StatelessWidget {
-  const TaskList({super.key, required this.tasks});
+class TaskList extends StatefulWidget {
+  const TaskList({super.key, required this.tasks, required this.onUpdate});
 
-  final List<String> tasks;
+  final List<Task> tasks;
+  final ValueChanged<Task> onUpdate;
+
+  @override
+  State<TaskList> createState() => _TaskListState();
+}
+
+class _TaskListState extends State<TaskList> {
+  List<Task> get tasks => widget.tasks;
+  int? _editingTaskId;
+
+  void updateTask(int taskId) {
+    setState(() {
+      _editingTaskId = _editingTaskId == taskId ? null : taskId;
+    });
+  }
+
+  void _saveTask(Task updated) {
+    widget.onUpdate(updated);
+    setState(() {
+      _editingTaskId = null; // sai do modo de edição
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     return ListView(
       children: tasks
           .map(
-            (task) => ListTile(
-              leading: const Icon(Icons.description),
-              title: Text(task, style: const TextStyle(fontSize: 20)),
-              shape: const Border(
-                bottom: BorderSide(color: Colors.black, width: 1),
-              ),
-            ),
+            (task) => task.id == _editingTaskId
+                ? TaskEdit(
+                    key: ValueKey(task.id),
+                    task: task,
+                    onUpdate: _saveTask,
+                  )
+                : TaskItem(
+                    key: ValueKey(task.id),
+                    task: task,
+                    onPressed: () => updateTask(task.id),
+                    label: 'Editar',
+                  ),
           )
           .toList(),
     );
