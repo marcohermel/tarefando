@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
-class TaskInput extends StatefulWidget {
-  const TaskInput({super.key, required this.onAdd});
+class TaskInsert extends StatefulWidget {
+  const TaskInsert({super.key, required this.onAdd});
 
   final ValueChanged<String> onAdd;
 
   @override
-  State<TaskInput> createState() => _TaskInputState();
+  State<TaskInsert> createState() => _TaskInsertState();
 }
 
-class _TaskInputState extends State<TaskInput> {
+class _TaskInsertState extends State<TaskInsert> {
   final TextEditingController _controller = TextEditingController();
 
   void _submit() {
@@ -46,7 +46,7 @@ class _TaskInputState extends State<TaskInput> {
           const SizedBox(width: 8),
           IconButton(
             style: IconButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.primary,
+              backgroundColor: Colors.green,
               foregroundColor: Colors.white,
               fixedSize: const Size(56, 56),
               padding: EdgeInsets.zero,

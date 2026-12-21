@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
-import 'widgets/task_input.dart';
+import 'models/task.dart';
+import 'widgets/task_insert.dart';
 import 'widgets/task_list.dart';
 
 void main() {
@@ -31,11 +32,23 @@ class MyHomePage extends StatefulWidget {
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  final List<String> _tasks = ['task 1', 'task 2', 'task 3'];
+  final List<Task> _tasks = [
+    Task(id: 1, title: 'task 1', isCompleted: false),
+    Task(id: 2, title: 'task 2', isCompleted: false),
+    Task(id: 3, title: 'task 3', isCompleted: false),
+  ];
+  int _nextId = 4;
 
   void _addTask(String text) {
     setState(() {
-      _tasks.add(text);
+      _tasks.add(Task(id: _nextId++, title: text, isCompleted: false));
+    });
+  }
+
+  void _updateTask(Task updated) {
+    setState(() {
+      final index = _tasks.indexWhere((t) => t.id == updated.id);
+      if (index != -1) _tasks[index] = updated;
     });
   }
 
@@ -50,7 +63,7 @@ class _MyHomePageState extends State<MyHomePage> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TaskInput(onAdd: _addTask),
-          Expanded(child: TaskList(tasks: _tasks)),
+          Expanded(child: TaskList(tasks: _tasks, onUpdate: _updateTask)),
         ],
       ),
     );
