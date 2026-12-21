@@ -1,5 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'widgets/task_input.dart';
+import 'widgets/task_list.dart';
+
 void main() {
   runApp(const MyApp());
 }
@@ -20,15 +23,21 @@ class MyApp extends StatelessWidget {
 
 class MyHomePage extends StatefulWidget {
   const MyHomePage({super.key, required this.title});
-
+  
   final String title;
-  final List<String> _tasks = const ['task 1','task 2','task 3'];
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
 class _MyHomePageState extends State<MyHomePage> {
+  final List<String> _tasks = ['task 1', 'task 2', 'task 3'];
+
+  void _addTask(String text) {
+    setState(() {
+      _tasks.add(text);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,15 +46,12 @@ class _MyHomePageState extends State<MyHomePage> {
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
       ),
-      body: Center(
-        child: ListView(
-          children: widget._tasks.map((task) => ListTile(
-            title: Text(task, style: const TextStyle(fontSize: 20)),
-            shape: const Border(
-              bottom: BorderSide(color: Colors.black, width: 1),
-            ),
-          )).toList(),
-        ),
+      body: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          TaskInput(onAdd: _addTask),
+          Expanded(child: TaskList(tasks: _tasks)),
+        ],
       ),
     );
   }
