@@ -4,10 +4,16 @@ import 'package:tarefando/widgets/task_item.dart';
 import '../models/task.dart';
 
 class TaskList extends StatefulWidget {
-  const TaskList({super.key, required this.tasks, required this.onUpdate});
+  const TaskList({
+    super.key,
+    required this.tasks,
+    required this.onUpdate,
+    required this.onDelete,
+  });
 
   final List<Task> tasks;
   final ValueChanged<Task> onUpdate;
+  final ValueChanged<int> onDelete; // recebe o id da tarefa
 
   @override
   State<TaskList> createState() => _TaskListState();
@@ -46,6 +52,7 @@ class _TaskListState extends State<TaskList> {
                     task: task,
                     onPressed: () => updateTask(task.id),
                     label: 'Editar',
+                    onDelete: () => widget.onDelete(task.id),
                   ),
           )
           .toList(),
