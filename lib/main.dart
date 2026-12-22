@@ -52,6 +52,12 @@ class _MyHomePageState extends State<MyHomePage> {
     });
   }
 
+  void _deleteTask(int id) {
+    setState(() {
+      _tasks.removeWhere((t) => t.id == id);
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -62,8 +68,14 @@ class _MyHomePageState extends State<MyHomePage> {
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          TaskInput(onAdd: _addTask),
-          Expanded(child: TaskList(tasks: _tasks, onUpdate: _updateTask)),
+          TaskInsert(onAdd: _addTask),
+          Expanded(
+            child: TaskList(
+              tasks: _tasks,
+              onUpdate: _updateTask,
+              onDelete: _deleteTask,
+            ),
+          ),
         ],
       ),
     );
