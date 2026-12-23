@@ -8,18 +8,30 @@ class TaskItem extends StatelessWidget {
     required this.onPressed,
     required this.label,
     required this.onDelete,
+    required this.onToggle,
   });
 
   final Task task;
   final VoidCallback onPressed;
   final String label;
   final VoidCallback onDelete;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: const Icon(Icons.description),
-      title: Text(task.title, style: const TextStyle(fontSize: 20)),
+      leading: Checkbox(
+        value: task.isCompleted,
+        onChanged: (_) => onToggle(),
+      ),
+      title: Text(
+        task.title,
+        style: TextStyle(
+          fontSize: 20,
+          decoration: task.isCompleted ? TextDecoration.lineThrough : null,
+          color: task.isCompleted ? Colors.grey : null,
+        ),
+      ),
       shape: const Border(
         bottom: BorderSide(color: Colors.black, width: 1),
       ),
