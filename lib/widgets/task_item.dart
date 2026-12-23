@@ -38,26 +38,30 @@ class TaskItem extends StatelessWidget {
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          FilledButton(
+          IconButton.filled(
             onPressed: onPressed,
-            style: FilledButton.styleFrom(
+            tooltip: label,
+            style: IconButton.styleFrom(
               backgroundColor: Colors.blue,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
-            child: Text(label),
+            icon: const Icon(Icons.edit),
           ),
           SizedBox(width: 8),
-          FilledButton(
+          IconButton.filled(
             onPressed: onDelete,
-            style: FilledButton.styleFrom(
+            tooltip: 'Excluir',
+            style: IconButton.styleFrom(
               backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
-            child: const Text('Excluir'),
+            icon: const Icon(Icons.delete),
           ),
         ],
       ),
