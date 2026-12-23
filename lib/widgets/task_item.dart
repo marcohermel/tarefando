@@ -8,44 +8,60 @@ class TaskItem extends StatelessWidget {
     required this.onPressed,
     required this.label,
     required this.onDelete,
+    required this.onToggle,
   });
 
   final Task task;
   final VoidCallback onPressed;
   final String label;
   final VoidCallback onDelete;
+  final VoidCallback onToggle;
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      leading: const Icon(Icons.description),
-      title: Text(task.title, style: const TextStyle(fontSize: 20)),
+      leading: Checkbox(
+        value: task.isCompleted,
+        onChanged: (_) => onToggle(),
+      ),
+      title: Text(
+        task.title,
+        style: TextStyle(
+          fontSize: 20,
+          decoration: task.isCompleted ? TextDecoration.lineThrough : null,
+          color: task.isCompleted ? Colors.grey : null,
+        ),
+      ),
       shape: const Border(
         bottom: BorderSide(color: Colors.black, width: 1),
       ),
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          FilledButton(
+          IconButton.filled(
             onPressed: onPressed,
-            style: FilledButton.styleFrom(
+            tooltip: label,
+            style: IconButton.styleFrom(
               backgroundColor: Colors.blue,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
-            child: Text(label),
+            icon: const Icon(Icons.edit),
           ),
           SizedBox(width: 8),
-          FilledButton(
+          IconButton.filled(
             onPressed: onDelete,
-            style: FilledButton.styleFrom(
+            tooltip: 'Excluir',
+            style: IconButton.styleFrom(
               backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
-            child: const Text('Excluir'),
+            icon: const Icon(Icons.delete),
           ),
         ],
       ),

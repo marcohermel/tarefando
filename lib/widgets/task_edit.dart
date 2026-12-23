@@ -52,15 +52,17 @@ class _TaskEditState extends State<TaskEdit> {
             ),
           ),
           const SizedBox(width: 8),
-          FilledButton(
+          IconButton.filled(
             onPressed: _save,
-            child: const Text('Salvar'),
-            style: FilledButton.styleFrom(
+            tooltip: 'Salvar',
+            style: IconButton.styleFrom(
               backgroundColor: Colors.green,
+              foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(4),
               ),
             ),
+            icon: const Icon(Icons.save),
           ),
         ],
       ),

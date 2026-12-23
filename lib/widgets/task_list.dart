@@ -36,6 +36,12 @@ class _TaskListState extends State<TaskList> {
     });
   }
 
+  void _toggleTask(Task task) {
+    widget.onUpdate(
+      Task(id: task.id, title: task.title, isCompleted: !task.isCompleted),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return ListView(
@@ -53,6 +59,7 @@ class _TaskListState extends State<TaskList> {
                     onPressed: () => updateTask(task.id),
                     label: 'Editar',
                     onDelete: () => widget.onDelete(task.id),
+                    onToggle: () => _toggleTask(task),
                   ),
           )
           .toList(),
