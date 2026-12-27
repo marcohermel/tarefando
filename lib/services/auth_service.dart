@@ -1,7 +1,9 @@
 import '../models/user.dart';
 
 class AuthService {
-  final List<User> _users = [];
+  final List<User> _users = [
+    User(name: 'teste', email: 'teste@teste.com', password: '123'),
+  ];
   User? _currentUser;
 
   User? get currentUser => _currentUser;
@@ -24,5 +26,9 @@ class AuthService {
       }
     }
     return false;
+  }
+
+  void logout() {
+    _currentUser = null;
   }
 }
