@@ -8,32 +8,34 @@ import 'widgets/task_insert.dart';
 import 'widgets/task_list.dart';
 
 void main() {
-  runApp(MyApp());
+  final authService = AuthService();
+  authService.login(email: 'teste@teste.com', password: '123');
+  runApp(MyApp(authService: authService));
 }
 
 class MyApp extends StatelessWidget {
-  MyApp({super.key});
+  const MyApp({super.key, required this.authService});
 
-  final AuthService _authService = AuthService();
+  final AuthService authService;
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
       theme: ThemeData(primarySwatch: Colors.green),
-      home: _buildLogin(),
+      home: authService.currentUser != null ? _buildTasks() : _buildLogin(),
     );
   }
 
   Widget _buildLogin() {
     return Builder(
       builder: (context) => LoginScreen(
-        authService: _authService,
+        authService: authService,
         onLoggedIn: () => _openTasks(context),
         onSignupTap: () => Navigator.of(context).push(
           MaterialPageRoute(
             builder: (signupContext) => SignupScreen(
-              authService: _authService,
+              authService: authService,
               onSignedUp: () => _openTasks(signupContext),
               onLoginTap: () => Navigator.of(signupContext).pop(),
             ),
@@ -43,20 +45,24 @@ class MyApp extends StatelessWidget {
     );
   }
 
+  Widget _buildTasks() {
+    return Builder(
+      builder: (context) => MyHomePage(
+        title: 'Olá, ${authService.currentUser?.name ?? 'Usuário'}',
+        onLogout: () => _logout(context),
+      ),
+    );
+  }
+
   void _openTasks(BuildContext context) {
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(
-        builder: (tasksContext) => MyHomePage(
-          title: 'Olá, ${_authService.currentUser?.name ?? 'Usuário'}',
-          onLogout: () => _logout(tasksContext),
-        ),
-      ),
+      MaterialPageRoute(builder: (_) => _buildTasks()),
       (_) => false,
     );
   }
 
   void _logout(BuildContext context) {
-    _authService.logout();
+    authService.logout();
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => _buildLogin()),
       (_) => false,
