@@ -36,6 +36,40 @@ class _TaskListState extends State<TaskList> {
     });
   }
 
+  Future<void> _confirmDelete(Task task) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Excluir tarefa?'),
+        content: Text('"${task.title}" será removida.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            style: TextButton.styleFrom(
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            style: FilledButton.styleFrom(
+              backgroundColor: Colors.red,
+              foregroundColor: Colors.white,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            child: const Text('Excluir'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed == true) widget.onDelete(task.id);
+  }
+
   void _toggleTask(Task task) {
     widget.onUpdate(
       Task(id: task.id, title: task.title, isCompleted: !task.isCompleted),
@@ -67,7 +101,7 @@ class _TaskListState extends State<TaskList> {
                     task: task,
                     onPressed: () => updateTask(task.id),
                     label: 'Editar',
-                    onDelete: () => widget.onDelete(task.id),
+                    onDelete: () => _confirmDelete(task),
                     onToggle: () => _toggleTask(task),
                   ),
           )
