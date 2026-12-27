@@ -13,7 +13,7 @@ class TaskList extends StatefulWidget {
 
   final List<Task> tasks;
   final ValueChanged<Task> onUpdate;
-  final ValueChanged<int> onDelete; // recebe o id da tarefa
+  final ValueChanged<int> onDelete;
 
   @override
   State<TaskList> createState() => _TaskListState();
@@ -32,7 +32,7 @@ class _TaskListState extends State<TaskList> {
   void _saveTask(Task updated) {
     widget.onUpdate(updated);
     setState(() {
-      _editingTaskId = null; // sai do modo de edição
+      _editingTaskId = null;
     });
   }
 
