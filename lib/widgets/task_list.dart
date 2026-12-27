@@ -44,6 +44,15 @@ class _TaskListState extends State<TaskList> {
 
   @override
   Widget build(BuildContext context) {
+    if (tasks.isEmpty) {
+      return const Center(
+        child: Text(
+          'Você ainda não tem tarefas',
+          style: TextStyle(fontSize: 18, color: Colors.grey),
+        ),
+      );
+    }
+
     return ListView(
       children: tasks
           .map(

@@ -21,17 +21,21 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'Flutter Demo',
       theme: ThemeData(primarySwatch: Colors.green),
-      home: Builder(
-        builder: (context) => LoginScreen(
-          authService: _authService,
-          onLoggedIn: () => _openTasks(context),
-          onSignupTap: () => Navigator.of(context).push(
-            MaterialPageRoute(
-              builder: (signupContext) => SignupScreen(
-                authService: _authService,
-                onSignedUp: () => _openTasks(signupContext),
-                onLoginTap: () => Navigator.of(signupContext).pop(),
-              ),
+      home: _buildLogin(),
+    );
+  }
+
+  Widget _buildLogin() {
+    return Builder(
+      builder: (context) => LoginScreen(
+        authService: _authService,
+        onLoggedIn: () => _openTasks(context),
+        onSignupTap: () => Navigator.of(context).push(
+          MaterialPageRoute(
+            builder: (signupContext) => SignupScreen(
+              authService: _authService,
+              onSignedUp: () => _openTasks(signupContext),
+              onLoginTap: () => Navigator.of(signupContext).pop(),
             ),
           ),
         ),
@@ -41,28 +45,38 @@ class MyApp extends StatelessWidget {
 
   void _openTasks(BuildContext context) {
     Navigator.of(context).pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const MyHomePage(title: 'Tarefando')),
+      MaterialPageRoute(
+        builder: (tasksContext) => MyHomePage(
+          title: 'Olá, ${_authService.currentUser?.name ?? 'Usuário'}',
+          onLogout: () => _logout(tasksContext),
+        ),
+      ),
+      (_) => false,
+    );
+  }
+
+  void _logout(BuildContext context) {
+    _authService.logout();
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => _buildLogin()),
       (_) => false,
     );
   }
 }
 
 class MyHomePage extends StatefulWidget {
-  const MyHomePage({super.key, required this.title});
-  
+  const MyHomePage({super.key, required this.title, required this.onLogout});
+
   final String title;
+  final VoidCallback onLogout;
 
   @override
   State<MyHomePage> createState() => _MyHomePageState();
 }
 
 class _MyHomePageState extends State<MyHomePage> {
-  final List<Task> _tasks = [
-    Task(id: 1, title: 'task 1', isCompleted: false),
-    Task(id: 2, title: 'task 2', isCompleted: false),
-    Task(id: 3, title: 'task 3', isCompleted: false),
-  ];
-  int _nextId = 4;
+  final List<Task> _tasks = [];
+  int _nextId = 1;
 
   void _addTask(String text) {
     setState(() {
@@ -89,11 +103,27 @@ class _MyHomePageState extends State<MyHomePage> {
       appBar: AppBar(
         backgroundColor: Theme.of(context).colorScheme.inversePrimary,
         title: Text(widget.title),
+        actions: [
+          TextButton.icon(
+            onPressed: widget.onLogout,
+            icon: const Icon(Icons.logout),
+            label: const Text('Sair'),
+          ),
+        ],
       ),
       body: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           TaskInsert(onAdd: _addTask),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 16, 16, 8),
+            child: Text(
+              'Minhas Tarefas',
+              style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
           Expanded(
             child: TaskList(
               tasks: _tasks,
