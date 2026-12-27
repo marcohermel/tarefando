@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'models/task.dart';
+import 'screens/login_screen.dart';
 import 'screens/signup_screen.dart';
 import 'services/auth_service.dart';
 import 'widgets/task_insert.dart';
@@ -15,26 +16,33 @@ class MyApp extends StatelessWidget {
 
   final AuthService _authService = AuthService();
 
-  // This widget is the root of your application.
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Flutter Demo',
       theme: ThemeData(primarySwatch: Colors.green),
       home: Builder(
-        builder: (context) => SignupScreen(
+        builder: (context) => LoginScreen(
           authService: _authService,
-          onSignedUp: () => Navigator.of(context).pushReplacement(
+          onLoggedIn: () => _openTasks(context),
+          onSignupTap: () => Navigator.of(context).push(
             MaterialPageRoute(
-              builder: (_) => const MyHomePage(title: 'Tarefando'),
+              builder: (signupContext) => SignupScreen(
+                authService: _authService,
+                onSignedUp: () => _openTasks(signupContext),
+                onLoginTap: () => Navigator.of(signupContext).pop(),
+              ),
             ),
-          ),
-          // A tela de login chega na task 25.
-          onLoginTap: () => ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text('Login ainda não disponível')),
           ),
         ),
       ),
+    );
+  }
+
+  void _openTasks(BuildContext context) {
+    Navigator.of(context).pushAndRemoveUntil(
+      MaterialPageRoute(builder: (_) => const MyHomePage(title: 'Tarefando')),
+      (_) => false,
     );
   }
 }

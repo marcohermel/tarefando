@@ -15,4 +15,14 @@ class AuthService {
     _users.add(user);
     _currentUser = user;
   }
+
+  bool login({required String email, required String password}) {
+    for (final user in _users) {
+      if (user.email == email && user.password == password) {
+        _currentUser = user;
+        return true;
+      }
+    }
+    return false;
+  }
 }
