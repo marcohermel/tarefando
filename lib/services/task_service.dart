@@ -12,27 +12,30 @@ class TaskService {
     return _decodeTasks(await _repository.getTasks());
   }
 
-  Future<void> addTask(Task task) {
-    return _repository.addTask(task.id, task.toMap());
+  Future<Task> addTask(String title) async {
+    final data = {'title': title, 'isCompleted': false};
+    final id = await _repository.addTask(data);
+    return Task.fromMap(id, data);
   }
 
   Future<void> updateTask(Task task) {
     return _repository.updateTask(task.id, task.toMap());
   }
 
-  Future<void> deleteTask(int id) {
+  Future<void> deleteTask(String id) {
     return _repository.deleteTask(id);
   }
 
   List<Task> _decodeTasks(String json) {
     final decoded = jsonDecode(json);
-    final List<dynamic> items = switch (decoded) {
-      Map() => decoded.values.toList(),
-      List() => decoded,
-      _ => [],
+    final Map<String, dynamic> map = switch (decoded) {
+      Map<String, dynamic>() => decoded,
+      List() => {
+        for (var i = 0; i < decoded.length; i++) '$i': decoded[i],
+      },
+      _ => {},
     };
 
-    return Task.listFromMap(items.where((item) => item != null).toList())
-      ..sort((a, b) => a.id.compareTo(b.id));
+    return Task.listFromMap(map);
   }
 }
