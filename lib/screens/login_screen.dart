@@ -23,6 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
 
   String? _error;
+  bool _loading = false;
 
   @override
   void dispose() {
@@ -31,18 +32,35 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  void _submit() {
-    final ok = widget.authService.login(
-      email: _emailController.text,
-      password: _passwordController.text,
-    );
-
-    if (!ok) {
-      setState(() => _error = 'E-mail ou senha inválidos');
+  Future<void> _submit() async {
+    if (_loading) return;
+    if (_emailController.text.trim().isEmpty ||
+        _passwordController.text.isEmpty) {
+      setState(() => _error = 'Informe e-mail e senha');
       return;
     }
-    setState(() => _error = null);
 
+    setState(() {
+      _loading = true;
+      _error = null;
+    });
+
+    try {
+      await widget.authService.login(
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = e.message;
+      });
+      return;
+    }
+
+    if (!mounted) return;
+    setState(() => _loading = false);
     widget.onLoggedIn();
   }
 
@@ -77,7 +95,7 @@ class _LoginScreenState extends State<LoginScreen> {
               ),
               const SizedBox(height: 20),
               FilledButton(
-                onPressed: _submit,
+                onPressed: _loading ? null : _submit,
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.green,
                   foregroundColor: Colors.white,
@@ -86,11 +104,20 @@ class _LoginScreenState extends State<LoginScreen> {
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                child: const Text('Entrar'),
+                child: _loading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text('Entrar'),
               ),
               const SizedBox(height: 8),
               TextButton(
-                onPressed: widget.onSignupTap,
+                onPressed: _loading ? null : widget.onSignupTap,
                 child: const Text('Não tem conta? Criar conta'),
               ),
             ],

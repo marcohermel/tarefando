@@ -34,19 +34,47 @@ class _SignupScreenState extends State<SignupScreen> {
   }
 
   String? _passwordError;
+  String? _error;
+  bool _loading = false;
 
-  void _submit() {
-    if (_passwordController.text != _confirmController.text) {
-      setState(() => _passwordError = 'As senhas não conferem');
+  Future<void> _submit() async {
+    if (_loading) return;
+    if (_emailController.text.trim().isEmpty ||
+        _passwordController.text.isEmpty) {
+      setState(() => _error = 'Informe e-mail e senha');
       return;
     }
-    setState(() => _passwordError = null);
+    if (_passwordController.text != _confirmController.text) {
+      setState(() {
+        _error = null;
+        _passwordError = 'As senhas não conferem';
+      });
+      return;
+    }
 
-    widget.authService.signUp(
-      name: _nameController.text,
-      email: _emailController.text,
-      password: _passwordController.text,
-    );
+    setState(() {
+      _loading = true;
+      _error = null;
+      _passwordError = null;
+    });
+
+    try {
+      await widget.authService.signUp(
+        name: _nameController.text,
+        email: _emailController.text,
+        password: _passwordController.text,
+      );
+    } on AuthException catch (e) {
+      if (!mounted) return;
+      setState(() {
+        _loading = false;
+        _error = e.message;
+      });
+      return;
+    }
+
+    if (!mounted) return;
+    setState(() => _loading = false);
     widget.onSignedUp();
   }
 
@@ -94,9 +122,16 @@ class _SignupScreenState extends State<SignupScreen> {
                 obscureText: true,
                 onSubmitted: (_) => _submit(),
               ),
+              if (_error != null) ...[
+                const SizedBox(height: 12),
+                Text(
+                  _error!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
               const SizedBox(height: 20),
               FilledButton(
-                onPressed: _submit,
+                onPressed: _loading ? null : _submit,
                 style: FilledButton.styleFrom(
                   backgroundColor: Colors.green,
                   foregroundColor: Colors.white,
@@ -105,11 +140,20 @@ class _SignupScreenState extends State<SignupScreen> {
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                child: const Text('Criar conta'),
+                child: _loading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2,
+                          color: Colors.white,
+                        ),
+                      )
+                    : const Text('Criar conta'),
               ),
               const SizedBox(height: 8),
               TextButton(
-                onPressed: widget.onLoginTap,
+                onPressed: _loading ? null : widget.onLoginTap,
                 child: const Text('Já tem conta? Entrar'),
               ),
             ],
