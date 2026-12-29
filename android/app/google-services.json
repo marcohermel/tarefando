@@ -1,0 +1,30 @@
+{
+  "project_info": {
+    "project_number": "45848541305",
+    "firebase_url": "https://tarefando-88cc7-default-rtdb.firebaseio.com",
+    "project_id": "tarefando-88cc7",
+    "storage_bucket": "tarefando-88cc7.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:45848541305:android:582049f88e4eab95af3ca8",
+        "android_client_info": {
+          "package_name": "com.example.tarefando"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD0YJ7_C0h1RjI__CE4PgiCifA28w7vs0k"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

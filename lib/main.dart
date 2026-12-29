@@ -1,5 +1,7 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'firebase_options.dart';
 import 'models/task.dart';
 import 'repositories/http_task_repository.dart';
 import 'screens/login_screen.dart';
@@ -9,9 +11,11 @@ import 'services/task_service.dart';
 import 'widgets/task_insert.dart';
 import 'widgets/task_list.dart';
 
-void main() {
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   final authService = AuthService();
-  authService.login(email: 'teste@teste.com', password: '123');
+  await authService.ready();
   runApp(
     MyApp(
       authService: authService,
@@ -74,8 +78,9 @@ class MyApp extends StatelessWidget {
     );
   }
 
-  void _logout(BuildContext context) {
-    authService.logout();
+  Future<void> _logout(BuildContext context) async {
+    await authService.logout();
+    if (!context.mounted) return;
     Navigator.of(context).pushAndRemoveUntil(
       MaterialPageRoute(builder: (_) => _buildLogin()),
       (_) => false,
