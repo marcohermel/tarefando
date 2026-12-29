@@ -13,7 +13,20 @@
           "package_name": "com.example.tarefando"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "45848541305-07u7bqpf0rm6fn5118srtmrn76u13rlv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.tarefando",
+            "certificate_hash": "6f9284d31659375dbb5aa80b4893f3668cef000b"
+          }
+        },
+        {
+          "client_id": "45848541305-l7fpoi2sfhsaq3os78tv2fhcbomrgsi7.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyD0YJ7_C0h1RjI__CE4PgiCifA28w7vs0k"
@@ -21,7 +34,19 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "45848541305-l7fpoi2sfhsaq3os78tv2fhcbomrgsi7.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "45848541305-gfdnc5sm39d7a6oujul4t6kfkhfde6l9.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.example.tarefando"
+              }
+            }
+          ]
         }
       }
     }

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:tarefando/widgets/task_edit.dart';
 import 'package:tarefando/widgets/task_item.dart';
+
 import '../models/task.dart';
 
 class TaskList extends StatefulWidget {
@@ -87,25 +88,30 @@ class _TaskListState extends State<TaskList> {
       );
     }
 
-    return ListView(
-      children: tasks
-          .map(
-            (task) => task.id == _editingTaskId
-                ? TaskEdit(
-                    key: ValueKey(task.id),
-                    task: task,
-                    onUpdate: _saveTask,
-                  )
-                : TaskItem(
-                    key: ValueKey(task.id),
-                    task: task,
-                    onPressed: () => updateTask(task.id),
-                    label: 'Editar',
-                    onDelete: () => _confirmDelete(task),
-                    onToggle: () => _toggleTask(task),
-                  ),
-          )
-          .toList(),
+    return Material(
+      type: MaterialType.transparency,
+      clipBehavior: Clip.hardEdge,
+      child: ListView.builder(
+        padding: const EdgeInsets.only(bottom: 16),
+        itemCount: tasks.length,
+        itemBuilder: (context, index) {
+          final task = tasks[index];
+          return task.id == _editingTaskId
+              ? TaskEdit(
+                  key: ValueKey(task.id),
+                  task: task,
+                  onUpdate: _saveTask,
+                )
+              : TaskItem(
+                  key: ValueKey(task.id),
+                  task: task,
+                  onPressed: () => updateTask(task.id),
+                  label: 'Editar',
+                  onDelete: () => _confirmDelete(task),
+                  onToggle: () => _toggleTask(task),
+                );
+        },
+      ),
     );
   }
 }

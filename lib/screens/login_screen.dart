@@ -24,6 +24,8 @@ class _LoginScreenState extends State<LoginScreen> {
 
   String? _error;
   bool _loading = false;
+  bool _googleLoading = false;
+  String? _googleError;
 
   @override
   void dispose() {
@@ -43,6 +45,7 @@ class _LoginScreenState extends State<LoginScreen> {
     setState(() {
       _loading = true;
       _error = null;
+      _googleError = null;
     });
 
     try {
@@ -62,6 +65,31 @@ class _LoginScreenState extends State<LoginScreen> {
     if (!mounted) return;
     setState(() => _loading = false);
     widget.onLoggedIn();
+  }
+
+  Future<void> _loginWithGoogle() async {
+    if (_loading) return;
+    setState(() {
+      _loading = true;
+      _googleLoading = true;
+      _error = null;
+      _googleError = null;
+    });
+
+    bool loggedIn;
+    try {
+      loggedIn = await widget.authService.loginWithGoogle();
+    } on AuthException catch (e) {
+      loggedIn = false;
+      if (mounted) setState(() => _googleError = e.message);
+    }
+
+    if (!mounted) return;
+    setState(() {
+      _loading = false;
+      _googleLoading = false;
+    });
+    if (loggedIn) widget.onLoggedIn();
   }
 
   InputDecoration _decoration(String label) =>
@@ -104,7 +132,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     borderRadius: BorderRadius.circular(4),
                   ),
                 ),
-                child: _loading
+                child: _loading && !_googleLoading
                     ? const SizedBox(
                         width: 20,
                         height: 20,
@@ -115,6 +143,31 @@ class _LoginScreenState extends State<LoginScreen> {
                       )
                     : const Text('Entrar'),
               ),
+              const SizedBox(height: 12),
+              OutlinedButton.icon(
+                onPressed: _loading ? null : _loginWithGoogle,
+                style: OutlinedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(48),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                icon: _googleLoading
+                    ? const SizedBox(
+                        width: 20,
+                        height: 20,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Icon(Icons.account_circle),
+                label: const Text('Entrar com Google'),
+              ),
+              if (_googleError != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  _googleError!,
+                  style: TextStyle(color: Theme.of(context).colorScheme.error),
+                ),
+              ],
               const SizedBox(height: 8),
               TextButton(
                 onPressed: _loading ? null : widget.onSignupTap,

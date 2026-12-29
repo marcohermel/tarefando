@@ -1,5 +1,8 @@
 import 'package:firebase_auth/firebase_auth.dart' as firebase;
+import 'package:flutter/foundation.dart';
+import 'package:google_sign_in/google_sign_in.dart';
 
+import '../firebase_options.dart';
 import '../models/user.dart';
 
 class AuthException implements Exception {
@@ -16,6 +19,21 @@ class AuthService {
     : _auth = auth ?? firebase.FirebaseAuth.instance;
 
   final firebase.FirebaseAuth _auth;
+  Future<void>? _googleInit;
+
+  bool get _usesGoogleSignInPackage =>
+      !kIsWeb &&
+      (defaultTargetPlatform == TargetPlatform.android ||
+          defaultTargetPlatform == TargetPlatform.iOS ||
+          defaultTargetPlatform == TargetPlatform.macOS);
+
+  Future<void> _initGoogle() {
+    return _googleInit ??= GoogleSignIn.instance.initialize(
+      clientId: defaultTargetPlatform == TargetPlatform.android
+          ? null
+          : DefaultFirebaseOptions.currentPlatform.iosClientId,
+    );
+  }
 
   User? get currentUser {
     final user = _auth.currentUser;
@@ -29,7 +47,6 @@ class AuthService {
     );
   }
 
-  /// Completes once Firebase has restored any persisted session.
   Future<void> ready() => _auth.authStateChanges().first;
 
   Future<void> signUp({
@@ -63,7 +80,41 @@ class AuthService {
     }
   }
 
-  Future<void> logout() => _auth.signOut();
+  Future<bool> loginWithGoogle() async {
+    try {
+      if (kIsWeb) {
+        await _auth.signInWithPopup(firebase.GoogleAuthProvider());
+        return true;
+      }
+      if (!_usesGoogleSignInPackage) {
+        throw AuthException('Login com Google não disponível nesta plataforma');
+      }
+      await _initGoogle();
+      final account = await GoogleSignIn.instance.authenticate();
+      final credential = firebase.GoogleAuthProvider.credential(
+        idToken: account.authentication.idToken,
+      );
+      await _auth.signInWithCredential(credential);
+      return true;
+    } on GoogleSignInException catch (e) {
+      if (e.code == GoogleSignInExceptionCode.canceled) return false;
+      throw AuthException('Não foi possível entrar com o Google');
+    } on firebase.FirebaseAuthException catch (e) {
+      if (e.code == 'popup-closed-by-user' ||
+          e.code == 'cancelled-popup-request') {
+        return false;
+      }
+      throw AuthException(_message(e));
+    }
+  }
+
+  Future<void> logout() async {
+    if (_usesGoogleSignInPackage) {
+      await _initGoogle();
+      await GoogleSignIn.instance.signOut();
+    }
+    await _auth.signOut();
+  }
 
   String _message(firebase.FirebaseAuthException e) {
     switch (e.code) {
@@ -84,7 +135,9 @@ class AuthService {
       case 'network-request-failed':
         return 'Sem conexão com a internet';
       case 'operation-not-allowed':
-        return 'Login com e-mail e senha não está habilitado';
+        return 'Este método de login não está habilitado';
+      case 'account-exists-with-different-credential':
+        return 'Este e-mail já está cadastrado com outro método de login';
       default:
         return 'Não foi possível concluir. Tente novamente';
     }
