@@ -23,16 +23,18 @@ class HttpTaskRepository implements TaskRepository {
   }
 
   @override
-  Future<void> addTask(int id, Map<String, dynamic> data) async {
-    final response = await _client.put(
-      _uri('tasks/$id'),
+  Future<String> addTask(Map<String, dynamic> data) async {
+    final response = await _client.post(
+      _uri('tasks'),
       body: jsonEncode(data),
     );
     _checkResponse(response);
+    return (jsonDecode(response.body) as Map<String, dynamic>)['name']
+        as String;
   }
 
   @override
-  Future<void> updateTask(int id, Map<String, dynamic> data) async {
+  Future<void> updateTask(String id, Map<String, dynamic> data) async {
     final response = await _client.patch(
       _uri('tasks/$id'),
       body: jsonEncode(data),
@@ -41,7 +43,7 @@ class HttpTaskRepository implements TaskRepository {
   }
 
   @override
-  Future<void> deleteTask(int id) async {
+  Future<void> deleteTask(String id) async {
     final response = await _client.delete(_uri('tasks/$id'));
     _checkResponse(response);
   }

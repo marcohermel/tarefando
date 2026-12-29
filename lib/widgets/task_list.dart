@@ -13,7 +13,7 @@ class TaskList extends StatefulWidget {
 
   final List<Task> tasks;
   final ValueChanged<Task> onUpdate;
-  final ValueChanged<int> onDelete;
+  final ValueChanged<String> onDelete;
 
   @override
   State<TaskList> createState() => _TaskListState();
@@ -21,9 +21,9 @@ class TaskList extends StatefulWidget {
 
 class _TaskListState extends State<TaskList> {
   List<Task> get tasks => widget.tasks;
-  int? _editingTaskId;
+  String? _editingTaskId;
 
-  void updateTask(int taskId) {
+  void updateTask(String taskId) {
     setState(() {
       _editingTaskId = _editingTaskId == taskId ? null : taskId;
     });

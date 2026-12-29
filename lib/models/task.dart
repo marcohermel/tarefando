@@ -1,5 +1,5 @@
 class Task {
-  final int id;
+  final String id;
   final String title;
   final bool isCompleted;
 
@@ -9,9 +9,9 @@ class Task {
     required this.isCompleted,
   });
 
-  factory Task.fromMap(Map<String, dynamic> map) {
+  factory Task.fromMap(String id, Map<String, dynamic> map) {
     return Task(
-      id: map['id'] as int,
+      id: id,
       title: map['title'] as String,
       isCompleted: map['isCompleted'] as bool,
     );
@@ -19,15 +19,18 @@ class Task {
 
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
       'title': title,
       'isCompleted': isCompleted,
     };
   }
 
-  static List<Task> listFromMap(List<dynamic> list) {
-    return list
-        .map((item) => Task.fromMap(item as Map<String, dynamic>))
+  static List<Task> listFromMap(Map<String, dynamic> map) {
+    return map.entries
+        .where((entry) => entry.value != null)
+        .map(
+          (entry) =>
+              Task.fromMap(entry.key, entry.value as Map<String, dynamic>),
+        )
         .toList();
   }
 }

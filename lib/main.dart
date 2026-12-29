@@ -130,9 +130,6 @@ class _MyHomePageState extends State<MyHomePage> {
     }
   }
 
-  int get _nextId =>
-      _tasks.fold(0, (maxId, task) => task.id > maxId ? task.id : maxId) + 1;
-
   Future<void> _run(Future<void> Function() action) async {
     try {
       await action();
@@ -146,18 +143,14 @@ class _MyHomePageState extends State<MyHomePage> {
   }
 
   void _addTask(String text) {
-    _run(
-      () => _taskService.addTask(
-        Task(id: _nextId, title: text, isCompleted: false),
-      ),
-    );
+    _run(() => _taskService.addTask(text));
   }
 
   void _updateTask(Task updated) {
     _run(() => _taskService.updateTask(updated));
   }
 
-  void _deleteTask(int id) {
+  void _deleteTask(String id) {
     _run(() => _taskService.deleteTask(id));
   }
 
