@@ -18,7 +18,7 @@ Future<void> main() async {
   runApp(
     MyApp(
       authService: authService,
-      taskService: TaskService(HttpTaskRepository()),
+      taskService: TaskService(HttpTaskRepository(authService: authService)),
     ),
   );
 }

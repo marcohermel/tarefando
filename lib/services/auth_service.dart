@@ -47,6 +47,15 @@ class AuthService {
     );
   }
 
+  Future<({String userId, String idToken})> getSession() async {
+    final user = _auth.currentUser;
+    final idToken = await user?.getIdToken();
+    if (user == null || idToken == null) {
+      throw AuthException('Usuário não autenticado');
+    }
+    return (userId: user.uid, idToken: idToken);
+  }
+
   Future<void> ready() => _auth.authStateChanges().first;
 
   Future<void> signUp({
